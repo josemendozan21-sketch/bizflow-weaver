@@ -239,6 +239,13 @@
       "when": 1794929303632,
       "tag": "0033_accounting_accounts_pos_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796064474973,
+      "tag": "0034_fix_release_reservations_on_cancel_area",
+      "breakpoints": true
     }
   ]
 }
