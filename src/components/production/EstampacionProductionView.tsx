@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useProductionOrders, type ProductionOrder } from "@/hooks/useProductionOrders";
 import { normalizeStages, TERMINAL_STAGES } from "@/lib/orderFlow";
+import { isColorSampleDone, isColorSamplePending } from "@/lib/stampingScope";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -142,10 +143,8 @@ export const EstampacionProductionView = () => {
   // los que ya avanzaron con la estampación finalizada (para que no desaparezcan sin rastro).
   const belongsToStamping = (o: ProductionOrder) => {
     // Pedido al por mayor sin logo: igual necesita muestra de color de gel / escarcha.
-    const colorSamplePending =
-      !o.logo_file && o.stamp_size_status === "aprobado" &&
-      !["aprobado", "finalizado"].includes(o.stamp_inkgel_status ?? "");
-    if (colorSamplePending) return true;
+    // Cuando la asesora aprueba esa muestra el pedido sigue visible en "Finalizadas".
+    if (isColorSamplePending(o) || isColorSampleDone(o)) return true;
     const stages = normalizeStages(o as any);
     return stages.includes("estampacion") || o.current_stage === "estampacion";
   };
@@ -168,14 +167,16 @@ export const EstampacionProductionView = () => {
   // autorización del asesor y no cierra la etapa.
   const isStampingFinished = (o: ProductionOrder) =>
     o.stamp_size_status === "finalizado" && o.stamp_inkgel_status === "finalizado";
-  const estampacionOrders = stampingScope.filter((o) => isStageActive(o) && !isStampingFinished(o));
+  const estampacionOrders = stampingScope.filter(
+    (o) => isStageActive(o) && !isStampingFinished(o) && !isColorSampleDone(o),
+  );
   // Red de seguridad: pedidos con logo cuyas muestras siguen pendientes pero
   // que ya avanzaron a otra etapa (p. ej. la ruta se armó sin estampación).
   // Si no se listan aquí quedan invisibles y no hay dónde subir las muestras.
   const missedStamping = stampingScope.filter((o) => !areSamplesDone(o) && !isStageActive(o));
   // Ya estampados: se muestran solo como consulta (sin acciones) para no reiniciar el proceso.
   const finishedOrders = stampingScope.filter(
-    (o) => isStampingFinished(o) || (areSamplesDone(o) && !isStageActive(o)),
+    (o) => isStampingFinished(o) || isColorSampleDone(o) || (areSamplesDone(o) && !isStageActive(o)),
   );
 
 
