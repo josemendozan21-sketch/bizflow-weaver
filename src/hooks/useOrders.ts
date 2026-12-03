@@ -201,7 +201,7 @@ export function useCreateOrder() {
   const qc = useQueryClient();
   const { toast } = useToast();
   return useMutation({
-    mutationFn: async (order: Omit<Order, "id" | "created_at" | "updated_at">) => {
+    mutationFn: async (order: Omit<Order, "id" | "created_at" | "updated_at" | "order_code">) => {
       const { data, error } = await supabase
         .from("orders")
         .insert(order)
