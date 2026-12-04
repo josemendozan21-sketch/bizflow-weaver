@@ -2,7 +2,8 @@
 
 ## 16. SW-JM-01795 sigue apareciendo como pendiente
 - [x] Causa comprobada: no existe orden de Producción, el requerimiento de 25 termos sigue pendiente y el logo está «en_revision»; la bandeja compartida y el bloqueo automático aplican correctamente la regla.
-- [ ] Regularizar el trabajo físico ya realizado solo si Santiago confirma; sin inventar etapas, fotos ni responsables.
+- [x] Regularizado con autorización de Santiago: pedido «listo», espera de Inventarios archivada y requerimiento cancelado con nota; sin etapas, fotos, responsables ni movimientos de inventario.
+- [x] Verificado en pantalla con usuario temporal de Inventarios: SW-JM-01795 no aparece en Bandeja ni en Abastecimiento; rol temporal retirado.
 
 ## 14. Salida de mercancía del Punto 92 con varios productos
 - [x] "Registrar salida de producto" admite varias filas (producto + cantidad) con un solo motivo, destino y nota.
