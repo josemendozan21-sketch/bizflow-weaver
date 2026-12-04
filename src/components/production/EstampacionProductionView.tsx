@@ -181,15 +181,21 @@ export const EstampacionProductionView = () => {
 
 
 
+  // La búsqueda aplica a las tres listas de pedidos, para que un pedido ya terminado
+  // (p. ej. sin logo con el color aprobado) se encuentre aunque no esté en "Órdenes".
   const q = searchQuery.trim();
-  const filteredOrders = q
-    ? estampacionOrders.filter((o) =>
-        matchesQuery(
-          [(o as any).order_code, o.client_name, o.logo_file, o.advisor_name, o.molde, o.thermo_size, o.ink_color, o.gel_color],
-          q,
-        ),
-      )
-    : estampacionOrders;
+  const bySearch = (list: ProductionOrder[]) =>
+    q
+      ? list.filter((o) =>
+          matchesQuery(
+            [(o as any).order_code, o.client_name, o.logo_file, o.advisor_name, o.molde, o.thermo_size, o.ink_color, o.gel_color],
+            q,
+          ),
+        )
+      : list;
+  const filteredOrders = bySearch(estampacionOrders);
+  const filteredMissed = bySearch(missedStamping);
+  const filteredFinished = bySearch(finishedOrders);
 
   // Contexto de producto (Producto N de M dentro del mismo pedido del cliente)
   const { contextById: lineContext } = useOrderLineContext(allOrders.map((o) => o.order_id));
@@ -333,11 +339,21 @@ export const EstampacionProductionView = () => {
   return (
     <div className="space-y-4">
     <UnroutedOrdersPanel readOnly />
+    <div className="relative">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <Input
+        placeholder="Buscar por pedido, cliente, referencia, molde, color gel/tinta o asesor..."
+        aria-label="Buscar pedido en Estampación"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        className="pl-9"
+      />
+    </div>
     <Tabs defaultValue="ordenes" className="space-y-4">
       <TabsList className="w-full flex lg:grid lg:grid-cols-7">
         <TabsTrigger value="ordenes">Órdenes ({filteredOrders.length})</TabsTrigger>
-        <TabsTrigger value="muestras_pendientes">Muestras pendientes ({missedStamping.length})</TabsTrigger>
-        <TabsTrigger value="finalizadas">Finalizadas ({finishedOrders.length})</TabsTrigger>
+        <TabsTrigger value="muestras_pendientes">Muestras pendientes ({filteredMissed.length})</TabsTrigger>
+        <TabsTrigger value="finalizadas">Finalizadas ({filteredFinished.length})</TabsTrigger>
         <TabsTrigger value="por_ingresar">Por ingresar ({pendingIntake.length})</TabsTrigger>
 
         <TabsTrigger value="frios">Productos Fríos ({coldStock.length})</TabsTrigger>
@@ -347,18 +363,15 @@ export const EstampacionProductionView = () => {
 
 
       <TabsContent value="ordenes" className="space-y-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Buscar por cliente, referencia, molde, color gel/tinta o asesor..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
-          />
-        </div>
         {filteredOrders.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-8">
-            {q ? "No se encontraron órdenes con ese criterio." : "No hay órdenes en etapa de estampación actualmente."}
+            {!q
+              ? "No hay órdenes en etapa de estampación actualmente."
+              : filteredFinished.length > 0
+                ? `Ese pedido no está por estampar: aparece en la pestaña "Finalizadas" (${filteredFinished.length}).`
+                : filteredMissed.length > 0
+                  ? `Ese pedido aparece en la pestaña "Muestras pendientes" (${filteredMissed.length}).`
+                  : "No se encontraron órdenes con ese criterio."}
           </p>
         ) : (
           <div className="space-y-6">
@@ -425,13 +438,13 @@ export const EstampacionProductionView = () => {
             asesor las apruebe.
           </AlertDescription>
         </Alert>
-        {missedStamping.length === 0 ? (
+        {filteredMissed.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-8">
             No hay pedidos con muestras pendientes fuera de la etapa de estampación.
           </p>
         ) : (
           <div className="grid gap-4">
-            {missedStamping.map((order) => (
+            {filteredMissed.map((order) => (
               <EstampacionOrderCard
                 key={order.id}
                 order={order}
@@ -458,13 +471,13 @@ export const EstampacionProductionView = () => {
             continúa su proceso en Producción y no debe volver a estamparse.
           </AlertDescription>
         </Alert>
-        {finishedOrders.length === 0 ? (
+        {filteredFinished.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-8">
             No hay pedidos con estampación finalizada.
           </p>
         ) : (
           <div className="grid gap-4">
-            {finishedOrders.map((order) => (
+            {filteredFinished.map((order) => (
               <EstampacionOrderCard
                 key={order.id}
                 order={order}
