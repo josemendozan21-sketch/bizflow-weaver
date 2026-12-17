@@ -246,6 +246,13 @@
       "when": 1796064474973,
       "tag": "0034_fix_release_reservations_on_cancel_area",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797517826383,
+      "tag": "0035_restrict_gallery_read_to_staff",
+      "breakpoints": true
     }
   ]
 }
