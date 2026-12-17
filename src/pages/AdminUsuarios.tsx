@@ -196,6 +196,7 @@ const AdminUsuarios = () => {
                         <SelectItem value="produccion">Producción</SelectItem>
                         <SelectItem value="contabilidad">Contabilidad</SelectItem>
                         <SelectItem value="estampacion">Estampación</SelectItem>
+                        <SelectItem value="disenador">Diseñador</SelectItem>
                         <SelectItem value="usuario_visual">Usuario Visual</SelectItem>
                         <SelectItem value="feria_pos">Feria Punto de Venta</SelectItem>
                         <SelectItem value="pos_punto">Asesor Punto de Venta</SelectItem>
@@ -263,6 +264,7 @@ const AdminUsuarios = () => {
                           <SelectItem value="produccion">Producción</SelectItem>
                           <SelectItem value="contabilidad">Contabilidad</SelectItem>
                           <SelectItem value="estampacion">Estampación</SelectItem>
+                          <SelectItem value="disenador">Diseñador</SelectItem>
                           <SelectItem value="usuario_visual">Usuario Visual</SelectItem>
                           <SelectItem value="feria_pos">Feria Punto de Venta</SelectItem>
                           <SelectItem value="pos_punto">Asesor Punto de Venta</SelectItem>
