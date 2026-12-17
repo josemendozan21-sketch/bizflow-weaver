@@ -141,10 +141,10 @@ const AdminUsuarios = () => {
     const code = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
     const current = users.find((u) => u.user_id === userId)?.advisor_code ?? "";
     if (code === (current ?? "")) return;
-    const { error } = await supabase
-      .from("profiles")
-      .update({ advisor_code: code || null } as any)
-      .eq("user_id", userId);
+    const { error } = await supabase.rpc("admin_update_advisor_code", {
+      _user_id: userId,
+      _code: code,
+    });
     if (error) {
       toast.error(error.message.includes("duplicate") ? "Esa sigla ya está en uso" : "No se pudo guardar la sigla");
       return;

@@ -5505,6 +5505,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_update_advisor_code: {
+        Args: { _code: string; _user_id: string }
+        Returns: string
+      }
       advisor_respond_settlement: {
         Args: { _confirm: boolean; _note: string; _settlement_id: string }
         Returns: Json

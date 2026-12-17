@@ -253,6 +253,13 @@
       "when": 1797517826383,
       "tag": "0035_restrict_gallery_read_to_staff",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797518708026,
+      "tag": "0036_admin_update_advisor_code",
+      "breakpoints": true
     }
   ]
 }

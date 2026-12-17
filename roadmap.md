@@ -67,3 +67,8 @@
 
 ## 15. Pestaña de liquidaciones visible para Contabilidad (25-nov)
 - [x] La pestaña de Contabilidad que antes decía "Contabilidad y Asesores" ahora dice "Liquidaciones"; el título interno pasó a "Liquidaciones de comisiones".
+
+## 17. Siglas y rol de Manuel Gómez
+- [x] Guardar MG y verificar su rol Diseñador.
+- [x] Corregir el guardado de siglas mediante una operación exclusiva de administrador.
+- [x] Verificar en pantalla el guardado y ambos selectores de Diseñador; comprobar rechazo sin rol administrador. Cuenta temporal sin rol ni siglas al terminar.
