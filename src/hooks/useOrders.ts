@@ -139,6 +139,14 @@ export function getOrderBalance(order: PaymentFields): number {
   return productDue + getOrderShippingDue(order);
 }
 
+/**
+ * Un pedido cancelado ya no es una venta: no debe generar cobros, saldo
+ * pendiente, comisiones ni trabajo pendiente en ninguna pantalla.
+ */
+export function isCancelledOrder(order: { production_status?: string | null }): boolean {
+  return order.production_status === "cancelado";
+}
+
 export const PRODUCTION_STATUS_LABELS: Record<string, string> = {
   pendiente: "Pendiente",
   diseno: "En diseño",
@@ -151,6 +159,7 @@ export const PRODUCTION_STATUS_LABELS: Record<string, string> = {
   listo: "Listo para despacho",
   despachado: "Despachado",
   entregado: "Entregado",
+  cancelado: "Cancelado",
 };
 
 export const PRODUCTION_STATUS_COLORS: Record<string, string> = {

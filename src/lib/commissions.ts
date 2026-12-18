@@ -1,4 +1,4 @@
-import { type Order, isOrderFullyPaid } from "@/hooks/useOrders";
+import { type Order, isOrderFullyPaid, isCancelledOrder } from "@/hooks/useOrders";
 import { startOfMonth, endOfMonth, isWithinInterval, getDay, parseISO } from "date-fns";
 
 /**
@@ -103,6 +103,15 @@ export function classifyOrderForCommission(
       status: "excluido",
       base: 0,
       reason: "Obsequio / muestra — no genera comisión",
+    };
+  }
+
+  // Un pedido cancelado no es una venta: no causa comisión en ninguna pantalla.
+  if (isCancelledOrder(o)) {
+    return {
+      status: "excluido",
+      base: 0,
+      reason: "Pedido cancelado — no genera comisión",
     };
   }
 
@@ -433,7 +442,10 @@ export function summarizeAdvisorMonth(
   for (const [advisorId, advisorOrders] of byAdvisor) {
     const advisorName = advisorOrders[0]?.advisor_name || "—";
 
-    const grossSalesWithVat = advisorOrders.reduce(
+    // Los pedidos cancelados no son ventas del mes: no suman en brutas ni en causación.
+    const soldAdvisorOrders = advisorOrders.filter((o) => !isCancelledOrder(o));
+
+    const grossSalesWithVat = soldAdvisorOrders.reduce(
       (s, o) => s + num(o.total_amount),
       0
     );
@@ -503,7 +515,7 @@ export function summarizeAdvisorMonth(
       excludedCount: excludedLines.length,
       excludedWithVat: excludedLines.reduce((s, l) => s + l.totalWithVat, 0),
       grossSalesWithVat,
-      grossOrdersCount: advisorOrders.length,
+      grossOrdersCount: soldAdvisorOrders.length,
     });
   }
 
@@ -564,6 +576,8 @@ export function summarizeAdvisorProgress(
 
   const monthOrders = orders.filter((o) => {
     if (advisorId && o.advisor_id !== advisorId) return false;
+    // Un pedido cancelado no es una venta del asesor: no causa comisión.
+    if (isCancelledOrder(o)) return false;
     const d = getPeriodDate(o, basis);
     return isWithinInterval(d, { start, end });
   });

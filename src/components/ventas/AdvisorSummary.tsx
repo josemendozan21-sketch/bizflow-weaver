@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { getOrderBalance, getOrderPaidAmount, isOrderFullyPaid, useOrders } from "@/hooks/useOrders";
+import { getOrderBalance, getOrderPaidAmount, isOrderFullyPaid, isCancelledOrder, useOrders } from "@/hooks/useOrders";
 import { Loader2, DollarSign, CreditCard, Truck, Clock, Wallet } from "lucide-react";
 import { format, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 import { es } from "date-fns/locale";
@@ -34,7 +34,10 @@ export function AdvisorSummary() {
     const monthStart = startOfMonth(now);
     const monthEnd = endOfMonth(now);
 
-    const thisMonthOrders = orders.filter((o) =>
+    // Los pedidos cancelados no son ventas ni cobros del asesor.
+    const activeOrders = orders.filter((o) => !isCancelledOrder(o));
+
+    const thisMonthOrders = activeOrders.filter((o) =>
       isWithinInterval(new Date(o.created_at), { start: monthStart, end: monthEnd })
     );
 
@@ -43,15 +46,15 @@ export function AdvisorSummary() {
       0
     );
 
-    const pedidosPorPagar = orders.filter(
+    const pedidosPorPagar = activeOrders.filter(
       (o) => !isOrderFullyPaid(o) && o.sale_type === "mayor" && o.production_status !== "entregado"
     );
 
-    const contraEntrega = orders.filter(
+    const contraEntrega = activeOrders.filter(
       (o) => o.payment_method === "contra_entrega" && o.production_status !== "entregado"
     );
 
-    const saldoPendiente = orders.reduce((sum, o) => {
+    const saldoPendiente = activeOrders.reduce((sum, o) => {
       return sum + getOrderBalance(o);
     }, 0);
 

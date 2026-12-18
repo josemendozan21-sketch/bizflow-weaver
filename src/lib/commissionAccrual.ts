@@ -1,4 +1,4 @@
-import { type Order, isOrderFullyPaid } from "@/hooks/useOrders";
+import { type Order, isOrderFullyPaid, isCancelledOrder } from "@/hooks/useOrders";
 import {
   startOfMonth,
   endOfMonth,
@@ -179,7 +179,10 @@ export function summarizeMonthAccrual(
   const key = periodKey(start);
 
   const mine = orders.filter(
-    (o) => (!advisorId || o.advisor_id === advisorId) && !isGiftOrder(o)
+    (o) =>
+      (!advisorId || o.advisor_id === advisorId) &&
+      !isGiftOrder(o) &&
+      !isCancelledOrder(o)
   );
 
   const sold = empty();

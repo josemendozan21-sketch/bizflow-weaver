@@ -72,3 +72,9 @@
 - [x] Guardar MG y verificar su rol Diseñador.
 - [x] Corregir el guardado de siglas mediante una operación exclusiva de administrador.
 - [x] Verificar en pantalla el guardado y ambos selectores de Diseñador; comprobar rechazo sin rol administrador. Cuenta temporal sin rol ni siglas al terminar.
+
+## 18. Pedidos cancelados no deben generar cobros al asesor (18-dic)
+- [x] Causa: Mis Pedidos, el resumen del asesor, Mis Comisiones y el panel de comprobantes no excluían el estado "cancelado".
+- [x] Pestaña "Cancelados" en Mis Pedidos; sin saldo pendiente en rojo ni carga de pagos en esas tarjetas.
+- [x] Cancelados fuera del resumen del asesor, de la causación de comisión y del panel de comprobantes pendientes.
+- [ ] Pago de $263.800 en MW-IH-01344 (Dra. Laser): espera decisión de Santiago sobre retirarlo o dejarlo.

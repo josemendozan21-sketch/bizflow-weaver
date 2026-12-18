@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { AlertTriangle, CheckCircle2, Trash2, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
-import { isOrderFullyPaid, type Order } from "@/hooks/useOrders";
+import { isOrderFullyPaid, isCancelledOrder, type Order } from "@/hooks/useOrders";
 import OrderCodeBadge from "@/components/common/OrderCodeBadge";
 
 export function PendingProofPanel({ orders, isAdmin }: { orders: Order[]; isAdmin: boolean }) {
@@ -21,7 +21,13 @@ export function PendingProofPanel({ orders, isAdmin }: { orders: Order[]; isAdmi
   const pending = useMemo(
     () =>
       orders
-        .filter((o) => !o.payment_proof_url && !isOrderFullyPaid(o) && o.payment_method !== "obsequio")
+        .filter(
+          (o) =>
+            !o.payment_proof_url &&
+            !isOrderFullyPaid(o) &&
+            o.payment_method !== "obsequio" &&
+            !isCancelledOrder(o)
+        )
         .sort((a, b) => b.created_at.localeCompare(a.created_at)),
     [orders]
   );

@@ -88,9 +88,11 @@ const PRODUCTION_STAGE_GROUPS: { key: string; label: string }[] = [
   { key: "empaque", label: "Empaque" },
 ];
 
-type OrderCategory = "action" | "production" | "ready" | "dispatched" | "delivered";
+type OrderCategory = "action" | "production" | "ready" | "dispatched" | "delivered" | "cancelados";
 
 function categorizeOrder(o: Order): OrderCategory {
+  // Un pedido cancelado no es trabajo pendiente ni cobro: va a su propia pestaña.
+  if (o.production_status === "cancelado") return "cancelados";
   // Devuelto cuenta como histórico
   if (o.returned_at) return "delivered";
   if (o.production_status === "entregado") return "delivered";
@@ -163,7 +165,7 @@ function groupOrders(orders: Order[]): OrderGroup[] {
   }
   // Recalcular categoría del grupo: prioridad action > production > ready > dispatched > delivered
   const priority: Record<OrderCategory, number> = {
-    action: 0, production: 1, ready: 2, dispatched: 3, delivered: 4,
+    action: 0, production: 1, ready: 2, dispatched: 3, delivered: 4, cancelados: 5,
   };
   for (const g of map.values()) {
     g.category = g.items
@@ -287,7 +289,7 @@ export function MisPedidos() {
   const groups = useMemo(() => groupOrders(filteredOrders), [filteredOrders]);
 
   const counts = useMemo(() => {
-    const c: Record<OrderCategory, number> = { action: 0, production: 0, ready: 0, dispatched: 0, delivered: 0 };
+    const c: Record<OrderCategory, number> = { action: 0, production: 0, ready: 0, dispatched: 0, delivered: 0, cancelados: 0 };
     for (const g of groups) c[g.category]++;
     return c;
   }, [groups]);
@@ -427,6 +429,10 @@ export function MisPedidos() {
             Entregados
             <Badge variant="secondary" className="ml-1">{counts.delivered}</Badge>
           </TabsTrigger>
+          <TabsTrigger value="cancelados" className="gap-1.5">
+            Cancelados
+            <Badge variant="secondary" className="ml-1">{counts.cancelados}</Badge>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value={activeTab} className="mt-4">
@@ -510,6 +516,7 @@ function OrderGroupCard({
   const progress = getStageProgress(rep.production_status);
   const friendlyLabel = getFriendlyStageLabel(rep.production_status, rep);
   const needsPaymentAction = group.category === "action";
+  const isCancelled = group.category === "cancelados";
   const isMultiLine = group.items.length > 1;
   const saldo = Math.max(group.totalAmount - group.totalAbono, 0);
 
@@ -597,11 +604,12 @@ function OrderGroupCard({
       </CardHeader>
       <CardContent className="space-y-3">
         {/* Envío del pedido (solo mayoreo, antes del despacho) */}
-        {group.items
-          .filter((o) => o.sale_type === "mayor" && !o.dispatched_at)
-          .map((o) => (
-            <OrderShippingPanel key={`ship-${o.id}`} order={o} />
-          ))}
+        {!isCancelled &&
+          group.items
+            .filter((o) => o.sale_type === "mayor" && !o.dispatched_at)
+            .map((o) => (
+              <OrderShippingPanel key={`ship-${o.id}`} order={o} />
+            ))}
 
         {/* Payment action banner */}
         {needsPaymentAction && (
@@ -742,7 +750,7 @@ function OrderGroupCard({
           </div>
         )}
 
-        {saldo > 0 && group.totalAmount > 0 && (
+        {!isCancelled && saldo > 0 && group.totalAmount > 0 && (
           <div className="text-xs text-right">
             <span className="text-muted-foreground">Saldo pendiente: </span>
             <span className="font-medium text-destructive">${saldo.toLocaleString("es-CO")}</span>
@@ -767,9 +775,10 @@ function OrderGroupCard({
           <div className="text-xs text-primary">🎨 Solicitud de diseño vinculada</div>
         )}
 
-        {paymentItems.map((it) => (
-          <CreditPaymentsBlock key={it.id} order={it} showHeader={paymentItems.length > 1} />
-        ))}
+        {!isCancelled &&
+          paymentItems.map((it) => (
+            <CreditPaymentsBlock key={it.id} order={it} showHeader={paymentItems.length > 1} />
+          ))}
 
         <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t">
           <span>{rep.advisor_name}</span>
