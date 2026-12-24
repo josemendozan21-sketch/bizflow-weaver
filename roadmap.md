@@ -78,3 +78,8 @@
 - [x] Pestaña "Cancelados" en Mis Pedidos; sin saldo pendiente en rojo ni carga de pagos en esas tarjetas.
 - [x] Cancelados fuera del resumen del asesor, de la causación de comisión y del panel de comprobantes pendientes.
 - [x] Pago de $263.800 en MW-IH-01344 (Dra. Laser) retirado por decisión de Santiago: pedido queda sin pagos, abono $0 y sin marca de pago completo.
+
+## 19. Excel de pedidos con saldo de Ilian (24-dic)
+- [x] Reporte de 13 pedidos activos con saldo, por $10.050.505,46; cancelados excluidos.
+- [x] Resumen y detalle con estado, valor total, pagos registrados, saldo y comprobantes; tres pedidos marcados pagados con diferencia señalados para revisión.
+- [x] Totales comparados con la base de datos, 61 fórmulas recalculadas sin errores y presentación revisada.
