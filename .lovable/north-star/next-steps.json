@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "run_id": "01a2c2e7-5895-75cf-84ae-17266b297fa9",
+  "refreshed_at": "2026-12-29T17:48:52.137836014Z",
+  "nudged_at": "2026-12-29T17:35:37.984Z",
+  "title": "Próximos pasos para despachar los pedidos de los clientes",
+  "period": "Del 22 al 29 de diciembre de 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 54
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "ready-list-matches-dispatch-check",
+      "lane": "polish",
+      "title": "Mostrar en Logística solo los pedidos que se pueden despachar",
+      "status": "open",
+      "why": "Logística fue la página más abierta de la semana: 23 de 54 visitas.",
+      "problem": "El equipo de Logística ve pedidos listos que luego no puede despachar",
+      "cause": "Un pedido mayorista marcado como pagado aparece en Listos para despacho aunque falte saldo o un comprobante por revisar, y al despacharlo sale un error.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Pedidos despachados cada semana",
+        "window_days": 14
+      },
+      "cta": "Corregir lista de despacho",
+      "change": "Aplicar en Listos para despacho la misma regla de pago que al guardar, con el motivo si falta algo.",
+      "message": "Quiero que Listos para despacho en Logística muestre solo los pedidos que de verdad se pueden despachar, con la misma regla de pago que se comprueba al guardar el despacho, y que diga el motivo cuando falte saldo o un comprobante por revisar. Logística tuvo 23 de 54 visitas esta semana. Es el paso ready-list-matches-dispatch-check de .lovable/north-star/next-steps.json.",
+      "journey_step": "Despacho en Logística",
+      "context": "Hallazgo de código frágil LYM5SZSS55GZQIJI. Archivos: drizzle/migrations/0014_bionovations_two_way_events.sql, src/hooks/useOrders.ts, src/pages/Logistica.tsx. Arreglo: exponer una comprobación compartida en la base de datos del pago para despacho, con su motivo, para la lista de listos y para la validación al despachar, manteniendo la preparación de producción como condición aparte de la lista. Verificado en el código: la lista usa isOrderFullyPaid (payment_complete o payment_method 'pagado'), mientras enforce_payment_before_dispatch rechaza si abono < total_amount o si hay un comprobante de saldo 'por_revisar' en pedidos web. Visitas 22-29 dic 2026: /logistica 23 de 54. Los pedidos despachados por semana se leen de dispatched_at en la base de datos; esta revisión no pudo leerlos."
+    },
+    {
+      "id": "faster-logistics-clicks",
+      "lane": "speed",
+      "title": "Hacer que Logística responda rápido a los clics",
+      "status": "open",
+      "why": "En Logística, 3 de 8 clics medidos tardaron demasiado en responder.",
+      "problem": "Logística tarda en reaccionar cuando el equipo hace clic",
+      "cause": "La causa probable es que la página de despachos hace mucho trabajo en cada clic, y despachar varios pedidos seguidos se vuelve lento.",
+      "kind": "change",
+      "source": "user-behavior",
+      "target": {
+        "metric": "Pedidos despachados cada semana",
+        "window_days": 14
+      },
+      "cta": "Acelerar Logística",
+      "change": "Aligerar lo que hace Logística al pulsar botones y pestañas, para despachar sin esperas.",
+      "message": "Quiero que la página de Logística responda más rápido a los clics: 3 de 8 clics medidos esta semana tardaron demasiado. Es el paso faster-logistics-clicks de .lovable/north-star/next-steps.json.",
+      "journey_step": "Despacho en Logística",
+      "context": "Velocidad real 22-29 dic 2026: INP en /logistica 3 de 8 lecturas pobres (más de un cuarto); en escritorio INP p75 456 ms, 8 de 46 pobres. CLS escritorio 16 de 55 pobres, pero en /logistica solo 1 de 16. La página tiene unas 1800 líneas y filtra todos los pedidos en cada render; revisar memoización de listas y diálogos. Comprobar después que bajan las lecturas INP pobres de /logistica."
+    },
+    {
+      "id": "grouped-order-logo-warning",
+      "lane": "polish",
+      "title": "Avisar del logo pendiente en todo el pedido antes de Producción",
+      "status": "open",
+      "problem": "Una línea parece lista para Producción y luego queda bloqueada",
+      "cause": "Si otra línea del mismo pedido tiene un logo sin aprobar, la tarjeta no lo avisa, pero el paso a Producción se rechaza y el pedido se retrasa.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Pedidos despachados cada semana",
+        "window_days": 28
+      },
+      "cta": "Mostrar aviso de logo",
+      "change": "Mostrar el aviso de logo pendiente de todo el pedido antes de pasarlo a Producción.",
+      "message": "Quiero que, antes de entregar los cuerpos y pasar un pedido a Producción, se vea el mismo aviso de logo pendiente para todas las líneas del pedido, no solo la que estoy viendo. Es el paso grouped-order-logo-warning de .lovable/north-star/next-steps.json.",
+      "journey_step": "Producción",
+      "context": "Hallazgo de código frágil CZKRROCZZPS7FCPG. Archivos: drizzle/migrations/0026_block_production_until_logo_approved.sql, src/components/production/EstampacionProductionView.tsx, src/lib/logoPending.ts. Arreglo: que la preparación de pedidos agrupados en las pantallas y en la validación al insertar en Producción salga de una sola comprobación en la base de datos, manteniendo aparte la coincidencia antigua para tarjetas viejas. Visitas 22-29 dic 2026: /produccion 4, /diseno-logos 3 de 54."
+    },
+    {
+      "id": "check-app-for-bugs",
+      "lane": "launch",
+      "title": "Revisar la app en busca de errores",
+      "status": "open",
+      "problem": "La app aún no ha tenido una revisión de errores",
+      "cause": "Nunca se ha hecho una revisión. Una revisión recorre la app y lista lo que está roto, para que elijas qué arreglar.",
+      "kind": "change",
+      "source": "qa-review",
+      "cta": "Revisar errores",
+      "change": "Hacer una revisión de errores de toda la app, para ver qué arreglar primero.",
+      "message": "Quiero una revisión de la app en busca de errores, para ver la lista y elegir qué arreglar. Es el paso check-app-for-bugs de .lovable/north-star/next-steps.json.",
+      "context": "Estado de QA: nunca se ejecutó, pendiente; 838 archivos. La app guarda datos en el backend y tiene inicio de sesión. La hace la skill check-for-bugs."
+    },
+    {
+      "id": "run-security-scan",
+      "lane": "launch",
+      "title": "Hacer un análisis de seguridad a fondo",
+      "status": "open",
+      "problem": "Nadie ha comprobado si cada usuario ve solo los datos que le tocan",
+      "cause": "La app guarda pedidos, pagos y datos de clientes con inicio de sesión, y nunca se ha hecho un análisis de seguridad a fondo.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Analizar seguridad",
+      "change": "Ejecutar un análisis de seguridad a fondo, para saber si los datos de clientes están protegidos.",
+      "message": "Quiero un análisis de seguridad a fondo de la app, para comprobar que cada persona ve y cambia solo los datos que le corresponden. Es el paso run-security-scan de .lovable/north-star/next-steps.json.",
+      "context": "Último análisis de seguridad a fondo: nunca. La app guarda pedidos, pagos, comisiones y clientes, con usuarios por sede y rol."
+    }
+  ]
+}
